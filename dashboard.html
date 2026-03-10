@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Financial Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="script.js"></script>
+
+</head>
+
+<body onload="updateDashboard()">
+
+<header class="topbar">
+<h1>💰 Financial Health Dashboard</h1>
+<p>Track your income, expenses and financial health</p>
+</header>
+
+
+<section class="dashboard">
+
+<div class="card income" onclick="addIncome()">
+<h3>💵 Income</h3>
+<p id="incomeValue">₹0</p>
+<span>Click to add income</span>
+</div>
+
+<div class="card expense">
+<h3>🧾 Expenses</h3>
+<p id="expenseValue">₹0</p>
+</div>
+
+<div class="card savings">
+<h3>🏦 Savings</h3>
+<p id="savingValue">₹0</p>
+</div>
+
+<div class="card health">
+<h3>📊 Financial Health</h3>
+<p id="healthScore">0%</p>
+</div>
+
+</section>
+
+
+<section class="expenseInput">
+
+<h2>📋 Enter Your Expenses</h2>
+
+<p>Write one expense per line (Example: Food 200)</p>
+
+<textarea id="expenseText" rows="8" placeholder="Example:
+Food 200
+Transport 50
+Shopping 500
+Movie 150"></textarea>
+
+<br>
+
+<button onclick="saveExpenses()">Analyze Expenses</button>
+
+</section>
+
+
+<section class="chartSection">
+
+<h2>📊 Expense Distribution</h2>
+
+<div class="chartBox">
+<canvas id="expenseChart"></canvas>
+</div>
+
+</section>
+
+
+<section class="features">
+
+<h2>🤖 AI Features</h2>
+
+<div class="featureCard" onclick="openHealthMonitor()">
+
+<h3>🧠 AI Health Monitor</h3>
+
+<p>Analyze your health risk and life stability using AI.</p>
+
+</div>
+
+</section>
+
+
+<footer class="footer">
+<p>AI Financial Health System • Personal Dashboard</p>
+</footer>
+
+</body>
+
+</html>

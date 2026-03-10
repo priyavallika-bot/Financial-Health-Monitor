@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AI Health Monitor</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+.healthContainer{
+width:80%;
+margin:auto;
+margin-top:40px;
+}
+
+.healthCard{
+background:white;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin-top:8px;
+margin-bottom:15px;
+}
+
+button{
+padding:12px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#3a9e40;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="topbar">
+<h1>🧠 AI Health Monitor</h1>
+</header>
+
+
+<div class="healthContainer">
+
+<!-- Health Input -->
+
+<div class="healthCard">
+
+<h2>Enter Health Information</h2>
+
+<input type="number" id="age" placeholder="Age">
+
+<input type="number" id="weight" placeholder="Weight (kg)">
+
+<input type="number" id="height" placeholder="Height (cm)">
+
+<input type="number" id="sleep" placeholder="Sleep Hours">
+
+<input type="number" id="exercise" placeholder="Exercise Days per Week">
+
+<input type="number" id="stress" placeholder="Stress Level (1-10)">
+
+<button onclick="generateHealth()">Generate Health Report</button>
+
+</div>
+
+
+<!-- Health Issues -->
+
+<div class="healthCard">
+
+<h2>Health Issues</h2>
+
+<textarea id="healthIssues" rows="4" placeholder="Describe symptoms or health problems"></textarea>
+
+<button onclick="analyzeIssue()">Analyze Issue</button>
+
+<p><b>AI Suggestion:</b> <span id="aiSuggestion">None</span></p>
+
+</div>
+
+
+<!-- Receipt Upload -->
+
+<div class="healthCard">
+
+<h2>Upload Medical Receipt</h2>
+
+<input type="file" id="receiptUpload">
+
+<button onclick="saveReceipt()">Save Receipt</button>
+
+<p><b>Saved Receipts:</b></p>
+
+<ul id="receiptList"></ul>
+
+</div>
+
+
+<!-- Health Report -->
+
+<div class="healthCard">
+
+<h2>Health Report</h2>
+
+<p><b>BMI:</b> <span id="bmi">0</span></p>
+
+<p><b>Health Risk Score:</b> <span id="risk">0</span>%</p>
+
+<p><b>Financial Savings:</b> ₹<span id="financeSaving">0</span></p>
+
+<p><b>Life Stability Score:</b> <span id="lifeScore">0</span>%</p>
+
+</div>
+
+
+<!-- Chart -->
+
+<div class="healthCard">
+
+<h2>Health vs Financial Stability</h2>
+
+<canvas id="healthChart"></canvas>
+
+</div>
+
+
+<!-- Back Button -->
+
+<div class="healthCard">
+
+<button onclick="goBack()">⬅ Back to Dashboard</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+let chart;
+
+
+/* Generate Health Report */
+
+function generateHealth(){
+
+let age = parseFloat(document.getElementById("age").value);
+let weight = parseFloat(document.getElementById("weight").value);
+let height = parseFloat(document.getElementById("height").value);
+let sleep = parseFloat(document.getElementById("sleep").value);
+let exercise = parseFloat(document.getElementById("exercise").value);
+let stress = parseFloat(document.getElementById("stress").value);
+
+if(!age || !weight || !height){
+alert("Please enter required health data");
+return;
+}
+
+/* BMI */
+
+let bmi = (weight / ((height/100)*(height/100))).toFixed(1);
+
+document.getElementById("bmi").innerText = bmi;
+
+
+/* Health Risk */
+
+let risk = 0;
+
+if(age > 40) risk += 20;
+if(bmi > 25) risk += 20;
+if(sleep < 6) risk += 20;
+if(exercise < 2) risk += 20;
+if(stress > 7) risk += 20;
+
+if(risk > 100) risk = 100;
+
+document.getElementById("risk").innerText = risk;
+
+
+/* Get savings from dashboard */
+
+let saving = localStorage.getItem("savingValue");
+
+if(!saving){
+saving = 0;
+}
+
+document.getElementById("financeSaving").innerText = saving;
+
+
+/* Life Stability Score */
+
+let lifeScore = ((100-risk)*0.6 + (saving/1000)*40).toFixed(0);
+
+if(lifeScore > 100) lifeScore = 100;
+
+document.getElementById("lifeScore").innerText = lifeScore;
+
+
+/* Chart */
+
+if(chart){
+chart.destroy();
+}
+
+chart = new Chart(document.getElementById("healthChart"),{
+
+type:"bar",
+
+data:{
+labels:["Health Risk","Life Stability"],
+datasets:[{
+label:"AI Analysis",
+data:[risk, lifeScore]
+}]
+}
+
+});
+
+}
+
+
+/* Health Issue Analyzer */
+
+function analyzeIssue(){
+
+let issue = document.getElementById("healthIssues").value.toLowerCase();
+
+let suggestion = "Consult a doctor if symptoms continue.";
+
+if(issue.includes("headache")){
+suggestion = "Possible dehydration or stress. Drink water and rest.";
+}
+
+if(issue.includes("fever")){
+suggestion = "Monitor temperature. If above 101°F consult doctor.";
+}
+
+if(issue.includes("back pain")){
+suggestion = "Try stretching and reduce sitting time.";
+}
+
+document.getElementById("aiSuggestion").innerText = suggestion;
+
+}
+
+
+/* Save Receipt */
+
+function saveReceipt(){
+
+let file = document.getElementById("receiptUpload").files[0];
+
+if(!file){
+alert("Upload a receipt first");
+return;
+}
+
+let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+
+receipts.push(file.name);
+
+localStorage.setItem("receipts", JSON.stringify(receipts));
+
+displayReceipts();
+
+}
+
+
+/* Display Receipts */
+
+function displayReceipts(){
+
+let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+
+let list = document.getElementById("receiptList");
+
+list.innerHTML = "";
+
+receipts.forEach(r => {
+
+let li = document.createElement("li");
+
+li.innerText = r;
+
+list.appendChild(li);
+
+});
+
+}
+
+displayReceipts();
+
+
+/* Back to dashboard */
+
+function goBack(){
+
+window.location.href = "dashboard.html";
+
+}
+
+</script>
+
+</body>
+</html>

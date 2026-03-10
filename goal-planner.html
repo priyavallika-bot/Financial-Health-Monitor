@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Financial Goal Planner</title>
+    <meta charset="UTF-8">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #141e30, #243b55);
+        }
+
+        nav {
+            background: rgba(0,0,0,0.3);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1b2c40;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f6ff;
+            border-radius: 8px;
+        }
+
+        .progress {
+            height: 25px;
+            background: #ddd;
+            border-radius: 15px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 15px;
+            transition: 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>AI Financial Goal Planner</h2>
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="health-monitor.html">Health AI</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h2>Set Your Financial Goal</h2>
+
+    <!-- ✅ Point 6: Goal Category -->
+    <select id="goalType">
+        <option>Emergency Fund</option>
+        <option>Car</option>
+        <option>Vacation</option>
+        <option>House</option>
+        <option>Investment</option>
+    </select>
+
+    <input type="number" id="goalAmount" placeholder="Enter Target Amount (₹)">
+    <input type="number" id="months" placeholder="Target Duration (Months)">
+
+    <button onclick="calculateGoal()">Analyze Goal & Get AI Advice</button>
+
+    <div class="result" id="output"></div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+</div>
+
+<script>
+
+function calculateGoal() {
+
+    let goalType = document.getElementById("goalType").value;
+    let goal = parseFloat(document.getElementById("goalAmount").value);
+    let months = parseInt(document.getElementById("months").value);
+
+    let income = parseFloat(localStorage.getItem("monthlyIncome")) || 0;
+    let expenses = parseFloat(localStorage.getItem("monthlyExpenses")) || 0;
+
+    if(goal <= 0 || months <= 0) {
+        alert("Please enter valid positive values.");
+        return;
+    }
+
+    if(income === 0) {
+        alert("Please enter income and expenses in Dashboard first.");
+        return;
+    }
+
+    let currentSavings = income - expenses;
+
+    if(currentSavings <= 0) {
+        alert("Your expenses are higher than income. Reduce expenses first.");
+        return;
+    }
+
+    let requiredMonthlySavings = goal / months;
+    let savingsRate = ((currentSavings / income) * 100).toFixed(1);
+
+    let feasibility = "";
+    let color = "";
+
+    if(requiredMonthlySavings <= currentSavings * 0.8) {
+        feasibility = "Easy to Achieve";
+        color = "green";
+    }
+    else if(requiredMonthlySavings <= currentSavings) {
+        feasibility = "Achievable with Discipline";
+        color = "orange";
+    }
+    else if(requiredMonthlySavings <= currentSavings * 1.5) {
+        feasibility = "Difficult – Needs Better Planning";
+        color = "red";
+    }
+    else {
+        feasibility = "Not Feasible – Extend Duration";
+        color = "darkred";
+    }
+
+    // ✅ Point 2: Extra Needed Per Month
+    let extraNeeded = 0;
+    if(requiredMonthlySavings > currentSavings) {
+        extraNeeded = (requiredMonthlySavings - currentSavings).toFixed(2);
+    }
+
+    // ✅ Point 4: Suggested Duration
+    let suggestedMonths = Math.ceil(goal / currentSavings);
+
+    let percentage = Math.min((currentSavings / requiredMonthlySavings) * 100, 100);
+
+    document.getElementById("output").innerHTML = `
+        <h3>AI Goal Analysis</h3>
+        <p><b>Goal Category:</b> ${goalType}</p>
+        <p><b>Required Monthly Savings:</b> ₹ ${requiredMonthlySavings.toFixed(2)}</p>
+        <p><b>Your Current Monthly Savings:</b> ₹ ${currentSavings}</p>
+        <p><b>Savings Rate:</b> ${savingsRate}%</p>
+        <p><b>Feasibility:</b> ${feasibility}</p>
+
+        ${extraNeeded > 0 ? 
+        `<p><b>Extra Needed Per Month:</b> ₹ ${extraNeeded}</p>` : ""}
+
+        <p><b>Suggested Comfortable Duration:</b> ${suggestedMonths} months</p>
+    `;
+
+    let bar = document.getElementById("progressBar");
+    bar.style.width = percentage + "%";
+    bar.style.background = color;
+    bar.innerText = percentage.toFixed(0) + "%";
+}
+
+</script>
+
+</body>
+</html>

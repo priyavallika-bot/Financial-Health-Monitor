@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Financial Health Monitor</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .auth-container {
+            width: 350px;
+            margin: 80px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .auth-container h2 {
+            margin-bottom: 15px;
+            color: #2a5298;
+        }
+
+        .auth-container input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .auth-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .auth-container button:hover {
+            background-color: #1e3c72;
+        }
+
+        .toggle {
+            margin-top: 15px;
+            color: #2a5298;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+        <h2>Login</h2>
+        <input type="text" id="loginUsername" placeholder="Username">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <div class="message" id="loginMessage"></div>
+        <div class="toggle" onclick="showSignup()">Don't have an account? Sign Up</div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" style="display:none;">
+        <h2>Sign Up</h2>
+        <input type="text" id="signupUsername" placeholder="Create Username">
+        <input type="password" id="signupPassword" placeholder="Create Password">
+        <button onclick="signup()">Sign Up</button>
+        <div class="message" id="signupMessage"></div>
+        <div class="toggle" onclick="showLogin()">Already have an account? Login</div>
+    </div>
+
+</div>
+
+<script>
+    function showSignup() {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("signupForm").style.display = "block";
+    }
+
+    function showLogin() {
+        document.getElementById("signupForm").style.display = "none";
+        document.getElementById("loginForm").style.display = "block";
+    }
+
+    function signup() {
+        let username = document.getElementById("signupUsername").value;
+        let password = document.getElementById("signupPassword").value;
+
+        if(username === "" || password === "") {
+            document.getElementById("signupMessage").innerHTML = "Please fill all fields!";
+            document.getElementById("signupMessage").style.color = "red";
+            return;
+        }
+
+        localStorage.setItem("username", username);
+        localStorage.setItem("password", password);
+
+        document.getElementById("signupMessage").innerHTML = "Account created successfully!";
+        document.getElementById("signupMessage").style.color = "green";
+    }
+
+    function login() {
+        let username = document.getElementById("loginUsername").value;
+        let password = document.getElementById("loginPassword").value;
+
+        let storedUser = localStorage.getItem("username");
+        let storedPass = localStorage.getItem("password");
+
+        if(username === storedUser && password === storedPass) {
+            document.getElementById("loginMessage").innerHTML = "Login successful!";
+            document.getElementById("loginMessage").style.color = "green";
+
+            // Redirect to dashboard
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1000);
+        } else {
+            document.getElementById("loginMessage").innerHTML = "Invalid credentials!";
+            document.getElementById("loginMessage").style.color = "red";
+        }
+    }
+</script>
+
+</body>
+</html>
